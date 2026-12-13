@@ -733,6 +733,17 @@ function flip(target) {
   }, dur);
 }
 
+// visitor stats (only active where the GoatCounter script is loaded: the GitHub Pages copy)
+let lastTracked = -1;
+function trackSpread() {
+  if (S.idx === lastTracked) return; lastTracked = S.idx;
+  const sp = SPREADS[S.idx];
+  const name = sp.type === 'issue' ? 'issue-' + ISSUES[sp.i].n : sp.type;
+  const title = sp.type === 'issue' ? 'Issue ' + ISSUES[sp.i].n + ' · ' + ISSUES[sp.i].en : ({cover:'Bìa', bts:'Quy trình parallax', end:'Mục lục'})[sp.type];
+  const send = () => { try { window.goatcounter.count({ path: 'PromptBook-Festive/' + name, title, event: true }); } catch (e) {} };
+  if (window.goatcounter && window.goatcounter.count) send();
+  else setTimeout(() => { if (window.goatcounter && window.goatcounter.count) send(); }, 2500);
+}
 function updateTicks() {
   const t = document.getElementById('ticks');
   if (!t.children.length) {
@@ -744,6 +755,7 @@ function updateTicks() {
     });
   }
   [...t.children].forEach((b,i) => b.classList.toggle('on', i === S.idx));
+  trackSpread();
   document.getElementById('book').classList.toggle('closed', S.idx === 0);
   const sp = SPREADS[S.idx];
   document.documentElement.style.setProperty('--accent', sp.type==='issue' ? ISSUES[sp.i].c : '#1f4a37');
@@ -1044,5 +1056,6 @@ startMusic(); showSnd();
 renderStatic();
 requestAnimationFrame(loop);
 </script>
+<script data-goatcounter="https://jiuhan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
